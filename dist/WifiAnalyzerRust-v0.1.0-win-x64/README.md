@@ -1,44 +1,101 @@
 # WiFi Analyzer Rust
 
-Ricostruzione indipendente in Rust dell'esperienza osservabile di **WiFi Analyzer — Matt Hafner** per Windows.
+Dashboard WLAN nativa per Windows, scritta in Rust e progettata come ricostruzione indipendente dell’esperienza d’uso di **WiFi Analyzer — Matt Hafner**.
 
-Il progetto prende come riferimento le funzioni e il layout pubblicamente osservabili dell'app originale: elenco delle reti vicine, intensità in dBm, canali, bande 2,4/5/6 GHz, grafico del segnale e consiglio sul canale meno affollato.
+Il progetto nasce dall’analisi delle funzioni pubblicamente documentate dell’app originale e reimplementa da zero una dashboard moderna per osservare reti, bande, canali, segnale e qualità della connessione.
 
-Il codice è scritto da zero. Non include codice, icone, testi o asset dell'app originale.
+> Progetto indipendente: non include codice, icone, testi o asset dell’app originale e non è affiliato a Matt Hafner o Microsoft.
 
-## Stato
+## Funzioni principali
 
-La build attuale è una dashboard autonoma per Windows:
+### Scansione WLAN
 
-- scansione tramite API WLAN native di Windows, con compatibilità client WLAN v2/v1, senza `netsh` e senza finestra terminale;
-- rilevamento BSSID, SSID, RSSI in dBm, qualità, frequenza, canale e banda 2,4/5/6 GHz;
-- sicurezza e cifratura ricavate dall'elenco WLAN disponibile quando Windows le espone;
-- elenco filtrabile per SSID o BSSID, ordinabile per potenza, con reti nascoste e non protette opzionali;
-- selezione di una rete con pannello dettagliato;
-- rilevamento degli adattatori Wi-Fi e selezione dell'adattatore da analizzare;
-- riepilogo della connessione attiva con BSSID, qualità e velocità RX/TX quando Windows lo rende disponibile;
-- identificazione del protocollo della connessione, inclusi Wi-Fi 6/802.11ax e Wi-Fi 7/802.11be quando il driver lo comunica;
-- grafico temporale del segnale più forte;
-- grafico momentaneo o temporale, durata massima configurabile e limiti dBm regolabili;
-- riepilogo rapido per banda con numero reti, massimo, media e minimo del segnale;
-- rating dei canali che pesa numero e potenza delle reti sovrapposte;
-- classifica visuale dei canali più disturbati con punteggio d'interferenza;
-- tema chiaro/scuro, intervallo di scansione e preferenze salvate localmente.
+- API WLAN native di Windows, senza `netsh` e senza finestre terminale;
+- compatibilità con client WLAN v2 e fallback v1;
+- rilevamento dinamico degli adattatori disponibili;
+- SSID, BSSID, RSSI in dBm, qualità, frequenza, canale e banda;
+- supporto visuale per 2,4 GHz, 5 GHz e 6 GHz;
+- sicurezza e cifratura quando esposte dal driver Windows;
+- gestione esplicita di servizio WLAN non disponibile o accesso negato.
 
-Se il servizio WLAN nega l'accesso, l'app mostra l'errore nella dashboard e non avvia processi ausiliari. Sul PC usato per lo sviluppo `WlanOpenHandle` ha restituito il codice Windows 5: la build è corretta, ma l'accesso al servizio deve essere verificato nell'account o nell'installazione Windows in uso.
+### Dashboard
+
+- riepilogo della banda selezionata: reti, segnale massimo, media e minimo;
+- rete connessa, BSSID, qualità e velocità RX/TX;
+- riconoscimento del protocollo Wi‑Fi 4/5/6/7 quando il driver lo comunica;
+- elenco filtrabile per SSID o BSSID;
+- reti nascoste e non protette configurabili;
+- ordinamento automatico per potenza;
+- pannello dettagliato per ogni rete;
+- tema chiaro/scuro e impostazioni persistenti.
+
+### Grafici e canali
+
+- grafico temporale del segnale;
+- vista momentanea dei canali;
+- durata massima e limiti dBm configurabili;
+- rating del canale migliore;
+- punteggio d’interferenza basato su numero e potenza delle reti sovrapposte;
+- classifica visuale dei canali più disturbati;
+- frequenze dei canali opzionali;
+- conteggio reti, cifratura e colori dei grafici configurabili.
+
+## Requisiti
+
+- Windows 10/11 x64;
+- adattatore Wi‑Fi gestito dal servizio WLAN di Windows;
+- Rust stable solo per compilare dal sorgente.
+
+L’app non richiede un router o una scheda specifici: rileva l’hardware e la rete presenti sul computer a ogni avvio. Le funzioni non supportate dal driver vengono mostrate come non disponibili senza interrompere la dashboard.
 
 ## Compilazione
 
-Servono Rust stabile e Windows:
+```powershell
+cargo build --release
+```
+
+L’eseguibile viene creato in:
+
+```text
+target/release/wifi-analyzer-rust.exe
+```
+
+Per avviarlo direttamente dal progetto:
 
 ```powershell
 cargo run --release
 ```
 
-La build release produce un singolo eseguibile Windows in `target/release/wifi-analyzer-rust.exe`.
+## Pacchetto portabile
 
-L'applicazione è progettata per altri PC Windows: non contiene il nome del router, l'SSID, il modello della scheda o indirizzi locali del computer di sviluppo. Rileva adattatori, reti, bande e protocollo a ogni avvio. Le funzioni non disponibili per un driver o per il servizio WLAN vengono segnalate senza interrompere l'applicazione.
+La release portabile contiene già eseguibile e documentazione:
 
-## Riferimento
+```text
+dist/WifiAnalyzerRust-v0.1.0-win-x64.zip
+```
 
-L'app di riferimento è WiFi Analyzer di Matt Hafner, distribuita tramite Microsoft Store. Questo progetto non è affiliato all'autore né a Microsoft.
+È sufficiente estrarre lo ZIP e avviare `WifiAnalyzerRust.exe`.
+
+## Diagnostica WLAN
+
+Se Windows restituisce il codice `5`, significa `ERROR_ACCESS_DENIED` — accesso negato al servizio WLAN. Non significa che la rete sia incompatibile o che il PC debba essere disconnesso. L’app mostra l’errore senza avviare processi ausiliari.
+
+## Riferimento funzionale
+
+- [Dashboard e simboli](https://matthafner.com/wifi-analyzer/help/dashboard)
+- [Grafici](https://matthafner.com/wifi-analyzer/help/graphs)
+- [Rating dei canali](https://matthafner.com/wifi-analyzer/help/rating)
+- [Impostazioni](https://matthafner.com/wifi-analyzer/help/settings)
+
+## Verifica locale
+
+```powershell
+cargo fmt -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
+cargo build --release
+```
+
+## Licenza
+
+Il repository non dichiara ancora una licenza di distribuzione. Non riutilizzare codice o asset proprietari dell’app di riferimento.
