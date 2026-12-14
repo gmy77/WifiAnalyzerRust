@@ -4,7 +4,7 @@ use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, Stroke, Vec2};
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 
-const APP_VERSION: &str = "0.1.3";
+const APP_VERSION: &str = "0.1.4";
 const BUILD_DATE: &str = "2026-12-14";
 
 #[cfg(windows)]

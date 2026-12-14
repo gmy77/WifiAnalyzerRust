@@ -71,7 +71,7 @@ cargo run --release
 La release portabile contiene già eseguibile e documentazione:
 
 ```text
-dist/WifiAnalyzerRust-v0.1.3-win-x64.zip
+dist/WifiAnalyzerRust-v0.1.4-win-x64.zip
 ```
 
 È sufficiente estrarre lo ZIP e avviare `WifiAnalyzerRust.exe`.
