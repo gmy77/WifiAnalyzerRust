@@ -4,8 +4,8 @@ use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, Stroke, Vec2};
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 
-const APP_VERSION: &str = "0.1.0";
-const BUILD_DATE: &str = "2026-12-10";
+const APP_VERSION: &str = "0.1.1";
+const BUILD_DATE: &str = "2026-12-14";
 
 #[cfg(windows)]
 use windows_sys::Win32::Foundation::HANDLE;
