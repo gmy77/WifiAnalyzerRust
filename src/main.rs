@@ -844,7 +844,9 @@ fn scan_native(adapter_index: usize) -> Result<ScanData, String> {
             let ssid = String::from_utf8_lossy(&entry.dot11Ssid.ucSSID[..len])
                 .trim()
                 .to_string();
-            let frequency = entry.ulChCenterFrequency;
+            // WlanGetNetworkBssList reports ulChCenterFrequency in kHz.
+            // Normalize to MHz before deriving band and channel.
+            let frequency = normalize_frequency(entry.ulChCenterFrequency);
             let (channel, band) = channel_from_frequency(frequency);
             let bssid = entry
                 .dot11Bssid
@@ -970,6 +972,14 @@ fn channel_from_frequency(frequency: u32) -> (i32, Band) {
         (0, Band::Ghz5)
     }
 }
+#[cfg(windows)]
+fn normalize_frequency(frequency: u32) -> u32 {
+    if frequency > 10_000 {
+        frequency / 1_000
+    } else {
+        frequency
+    }
+}
 #[cfg(not(windows))]
 fn scan_native(_: usize) -> Result<ScanData, String> {
     Err("La scansione WLAN nativa è disponibile solo su Windows".into())
@@ -1037,5 +1047,16 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(app.visible()[0].1.ssid, "Forte");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn frequenze_wlan_in_khz_diventano_canali_corretti() {
+        assert_eq!(normalize_frequency(2_437_000), 2_437);
+        assert_eq!(normalize_frequency(5_200_000), 5_200);
+        assert_eq!(normalize_frequency(5_955_000), 5_955);
+        assert_eq!(channel_from_frequency(2_437), (6, Band::Ghz24));
+        assert_eq!(channel_from_frequency(5_200), (40, Band::Ghz5));
+        assert_eq!(channel_from_frequency(5_955), (1, Band::Ghz6));
     }
 }
