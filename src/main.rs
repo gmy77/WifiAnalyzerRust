@@ -4,7 +4,7 @@ use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, Stroke, Vec2};
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 
-const APP_VERSION: &str = "0.1.1";
+const APP_VERSION: &str = "0.1.2";
 const BUILD_DATE: &str = "2026-12-14";
 
 #[cfg(windows)]
@@ -989,7 +989,11 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "WiFi Analyzer Rust",
         eframe::NativeOptions {
-            viewport: egui::ViewportBuilder::default().with_inner_size([1100.0, 720.0]),
+            viewport: egui::ViewportBuilder::default()
+                .with_app_id("wifi-analyzer-rust-v0.1.2")
+                .with_inner_size([1100.0, 720.0])
+                .with_min_inner_size([900.0, 600.0])
+                .with_resizable(true),
             ..Default::default()
         },
         Box::new(|cc| {
