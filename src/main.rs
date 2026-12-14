@@ -4,7 +4,7 @@ use eframe::egui::{self, Color32, CornerRadius, Pos2, Rect, Stroke, Vec2};
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 
-const APP_VERSION: &str = "0.1.2";
+const APP_VERSION: &str = "0.1.3";
 const BUILD_DATE: &str = "2026-12-14";
 
 #[cfg(windows)]
@@ -64,6 +64,13 @@ impl Band {
             Self::Ghz24 => "2.4 GHz",
             Self::Ghz5 => "5 GHz",
             Self::Ghz6 => "6 GHz",
+        }
+    }
+    fn explanation(self) -> &'static str {
+        match self {
+            Self::Ghz24 => "Banda radio 2,4 GHz: non indica la generazione Wi‑Fi.",
+            Self::Ghz5 => "Banda radio 5 GHz: può usare Wi‑Fi 5, Wi‑Fi 6 o Wi‑Fi 7.",
+            Self::Ghz6 => "Banda radio 6 GHz: richiede un router Wi‑Fi 6E/7 compatibile.",
         }
     }
 }
@@ -277,7 +284,7 @@ impl eframe::App for WifiAnalyzer {
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     for b in [Band::Ghz24, Band::Ghz5, Band::Ghz6] {
-                        if ui.selectable_label(self.band == b, b.label()).clicked() {
+                        if ui.selectable_label(self.band == b, b.label()).on_hover_text(b.explanation()).clicked() {
                             self.band = b;
                         }
                     }
@@ -291,6 +298,12 @@ impl eframe::App for WifiAnalyzer {
                     if self.settings.show_network_count {
                         ui.label(format!("{} visibili", self.visible().len()));
                     }
+                });
+                let protocol = self.connection.as_ref().map(|c| c.protocol.as_str()).unwrap_or("non rilevato");
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(egui::RichText::new(format!("Protocollo: {protocol}")).strong().color(accent));
+                    ui.label(egui::RichText::new(format!("· Banda analizzata: {}", self.band.label())).color(text));
+                    ui.label(egui::RichText::new("· Wi‑Fi 6 non significa automaticamente 6 GHz: per 6 GHz serve Wi‑Fi 6E o Wi‑Fi 7.").small().color(Color32::GRAY));
                 });
                 ui.add_space(12.0);
                 let band_values: Vec<i32> =

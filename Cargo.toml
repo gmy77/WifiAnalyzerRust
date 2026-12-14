@@ -1,6 +1,6 @@
 [package]
 name = "wifi-analyzer-rust"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2024"
 description = "Rust Wi-Fi analyzer dashboard inspired by the public behavior of WiFi Analyzer"
 publish = false
